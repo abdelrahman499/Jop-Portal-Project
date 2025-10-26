@@ -1,0 +1,15 @@
+﻿@{
+    ViewData["Title"] = "Account Blocked";
+}
+
+<div>
+
+    <img src="~/User/Imgs/Block.png" style="width:300px; display:block; margin:0 auto;"/>
+</div>
+
+
+<div class="text-center mt-5">
+    <h1 class="text-danger"> Your account has been blocked</h1>
+    <p>Please contact support if you believe this is a mistake.</p>
+    <a href="@Url.Action("Contact", "Home")" class="btn btn-primary mt-3">Contact Support</a>
+</div>

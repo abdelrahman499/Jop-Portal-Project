@@ -1,0 +1,93 @@
+﻿@model IEnumerable<JobPostDto>
+
+@{
+    ViewData["Title"] = "Manage Job Posts";
+}
+<div class="page-body">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-header text-white" style="background-color:#32383e !important; color:white !important;">
+                        <h5 style="color:white;">Company Approvals</h5>
+                    </div>
+    <div class="container mt-4">
+
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <table class="table table-bordered table-striped shadow-sm">
+            <thead class="table-dark" >
+                <tr class="text-center">
+                    <th>Title</th>
+                    <th>Company</th>
+                    <th>Status</th>
+                    <th>Posted On</th>
+                    <th>Details</th>
+                    <th>Approve</th>
+                    <th>Reject</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var job in Model)
+                {
+                    <tr class="text-center align-middle">
+                        <td>@job.Title</td>
+                        <td>@job.Company?.Name</td>
+                        <td>
+                            @if (job.Status == Domains.JobStatus.Approved)
+                            {
+                                <span class="badge bg-success">Approved</span>
+                            }
+                            else if (job.Status == Domains.JobStatus.Rejected)
+                            {
+                                <span class="badge bg-danger" style="background-color:crimson !important;">Rejected</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            }
+                        </td>
+                        <td>@job.CreatedDate.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@job.Id" class="btn btn-info btn-sm text-white">
+                                <i class="fa fa-eye"></i> Details
+                            </a>
+
+
+                        </td>
+                        <td>
+
+                            <form asp-action="Approve" method="post" style="display:inline">
+                                <input type="hidden" name="id" value="@job.Id" />
+                                <button type="submit" class="btn btn-success btn-sm" @(job.Status == Domains.JobStatus.Approved ? "disabled" : "")>
+                                    <i class="fa fa-check"></i> Approve
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <form asp-action="Reject" method="post" style="display:inline">
+                                <input type="hidden" name="id" value="@job.Id" />
+                                <button type="submit" class="btn btn-danger btn-sm" @(job.Status == Domains.JobStatus.Rejected ? "disabled" : "") style="background-color:crimson !important;">
+                                    <i class="fa fa-times"></i> Reject
+                                </button>
+                            </form>
+                        </td>
+                        
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</div>
+</div>
+</div>

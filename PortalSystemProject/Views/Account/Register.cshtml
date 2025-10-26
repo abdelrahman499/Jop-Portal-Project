@@ -1,0 +1,213 @@
+﻿@model RegisterDto
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - JobPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="~/registerpage/style.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="register-wrapper">
+        <div class="register-container">
+            <!-- Header -->
+            <div class="register-header">
+                <div class="register-logo">🚀</div>
+                <h2>Create Account</h2>
+                <p>Join JobPortal and start your journey</p>
+            </div>
+
+            <!-- Form -->
+            <form asp-controller="Account" asp-action="Register" method="post" class="register-form" id="registerForm">
+                <div asp-validation-summary="All" class="validation"></div>
+
+                <div class="form-row">
+                    <!-- Username Field -->
+                    <div class="form-group">
+                        <label for="UserName" class="form-label">Username</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input asp-for="UserName"
+                                   class="form-control"
+                                   placeholder="johndoe"
+                                   type="text"
+                                   autocomplete="username" required />
+                        </div>
+                        <span asp-validation-for="UserName" class="validation"></span>
+                    </div>
+
+                    <!-- Phone Field -->
+                    <div class="form-group">
+                        <label for="Phone" class="form-label">Phone Number</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-phone input-icon"></i>
+                            <input asp-for="Phone"
+                                   class="form-control"
+                                   placeholder="+1234567890"
+                                   type="tel" />
+                        </div>
+                        <span asp-validation-for="Phone" class="validation"></span>
+                    </div>
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-group full-width">
+                    <label for="Email" class="form-label">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input asp-for="Email"
+                               class="form-control"
+                               placeholder="name@company.com"
+                               type="email"
+                               autocomplete="email" required />
+                    </div>
+                    <span asp-validation-for="Email" class="validation"></span>
+                </div>
+
+                <div class="form-row">
+                    <!-- Password Field -->
+                    <div class="form-group">
+                        <label for="Password" class="form-label">Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input asp-for="Password"
+                                   class="form-control"
+                                   type="password"
+                                   id="passwordField"
+                                   placeholder="••••••••"
+                                   autocomplete="new-password" required />
+                            <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+                        </div>
+                        <span asp-validation-for="Password" class="validation"></span>
+                    </div>
+
+                    <!-- Confirm Password Field -->
+                    <div class="form-group">
+                        <label for="ConfirmPassword" class="form-label">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input asp-for="ConfirmPassword"
+                                   class="form-control"
+                                   type="password"
+                                   id="confirmPasswordField"
+                                   placeholder="••••••••"
+                                   autocomplete="new-password" required />
+                            <i class="fas fa-eye password-toggle" id="toggleConfirmPassword"></i>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="validation"></span>
+                    </div>
+                </div>
+
+                <!-- Role Selection -->
+                <div class="form-group full-width">
+                    <label class="form-label">Choose Your Role</label>
+                    <div class="role-options">
+                        @foreach (var role in Model.Roles)
+                        {
+                            <input type="radio" asp-for="Role" value="@role" id="role_@role" required />
+                            <label for="role_@role" class="role-option">
+                                @if (role == "User")
+                                {
+                                    <text>🔍 </text>
+                                }
+                                @if (role == "Employer")
+                                {
+                                    <text>💼 </text>
+                                }
+                                @role
+                            </label>
+                        }
+                    </div>
+                    <span asp-validation-for="Role" class="validation"></span>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    Create Account
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="divider">
+                <span>or register with</span>
+            </div>
+
+            <!-- Social Login -->
+            <div class="social-buttons">
+                <a href="#" class="social-btn facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="#" class="social-btn twitter">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                <a href="#" class="social-btn google">
+                    <i class="fab fa-google"></i>
+                </a>
+            </div>
+
+            <!-- Login Link -->
+            <div class="login-link">
+                Already have an account? <a asp-action="Login">Sign in</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        // Toggle Password Visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordField = document.getElementById('passwordField');
+            const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordField.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        document.getElementById('toggleConfirmPassword').addEventListener('click', function() {
+            const confirmPasswordField = document.getElementById('confirmPasswordField');
+            const type = confirmPasswordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            confirmPasswordField.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        // Form Submit with Loading State
+        const form = document.getElementById('registerForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', function(e) {
+            if (form.checkValidity()) {
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+            }
+        });
+
+        // إزالة loading state لو في error
+        window.addEventListener('load', function() {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+
+            // Auto-focus first empty field
+            const usernameField = document.querySelector('input[name="UserName"]');
+            if (usernameField && !usernameField.value) {
+                usernameField.focus();
+            }
+        });
+
+        // إزالة loading لو في validation errors
+        setTimeout(function() {
+            if (document.querySelector('.validation')) {
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        }, 100);
+    </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+﻿@model List<CompanyDto>
+
+@{
+    ViewData["Title"] = "Pending Companies";
+}
+
+<div class="page-body">
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card">
+                    <div class="card-header text-white" style="background-color:#32383e !important; color:white !important;">
+                    <h5 style="color:white;">Company Approvals</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                                <thead class="table-primary" style="background-color:#32383e !important; color:white !important;">
+                                <tr>
+                                    <th>Company Name</th>
+                                    <th>Country</th>
+                                    <th>City</th>
+                                    <th>Website</th>
+                                    <th>Description</th>
+                                    <th>Approve</th>
+                                    <th>Reject</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var company in Model)
+                                    {
+                                        <tr>
+                                            <td>@company.Name</td>
+                                            <td>@company.Country</td>
+                                            <td>@company.City</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(company.Website))
+                                                {
+                                                    <a href="@company.Website" target="_blank">@company.Website</a>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">N/A</span>
+                                                }
+                                            </td>
+                                            <td>@company.Description</td>
+                                            <td>
+                                                <form asp-action="Approve" method="post" style="display:inline">
+                                                    <input type="hidden" name="id" value="@company.Id" />
+                                                    <button type="submit" class="btn btn-success btn-sm">
+                                                         Approve
+                                                    </button>
+                                                </form>
+                                            </td>
+                                            <td>
+                                                <form asp-action="Reject" method="post" style="display:inline">
+                                                    <input type="hidden" name="id" value="@company.Id" />
+                                                    <button type="submit" class="btn btn-danger btn-sm" style="background-color:crimson !important;">
+                                                        Reject
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center">No pending companies for approval.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+
+

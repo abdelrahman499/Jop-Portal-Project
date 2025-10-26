@@ -1,0 +1,89 @@
+﻿@model IEnumerable<BL.Dtos.JobPostDto>
+@Html.AntiForgeryToken()
+
+@{
+    ViewData["Title"] = "Saved Jobs";
+}
+
+<link href="~/savedJobs/style.css" rel="stylesheet" />
+
+<div class="savedjobs-container container mt-5">
+    <div class="header-section text-center mb-4">
+        <h2>💼 Saved Jobs</h2>
+        <p class="text-muted">Your bookmarked opportunities — review or remove them anytime.</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state text-center mt-5">
+            <h4>You haven't saved any jobs yet 📭</h4>
+            <p class="text-muted">When you save a job, it’ll appear here for quick access.</p>
+        </div>
+    }
+    else
+    {
+        <div class="jobs-grid">
+            @foreach (var job in Model)
+            {
+                <div class="job-card">
+                    <div class="job-info">
+                        <h5 class="job-title">@job.Title</h5>
+                        <p class="job-location text-muted">@job.City, @job.Country</p>
+                    </div>
+
+                    <div class="job-actions">
+                        <a asp-action="Details" asp-route-id="@job.Id" class="btn-view">View Details</a>
+                        <button class="btn-unsave unsave-btn" data-job-id="@job.Id">Remove</button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).on('click', '.unsave-btn', function (e) {
+            e.preventDefault();
+            const jobId = $(this).data('job-id');
+            const card = $(this).closest('.job-card');
+
+            $.ajax({
+                url: '/JobSeeker/UnsaveJob',
+                type: 'POST',
+                data: {
+                    jobId: jobId,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (res) {
+                    if (res.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Removed!',
+                            text: res.message,
+                            timer: 1300,
+                            showConfirmButton: false
+                        });
+                        card.fadeOut(300, () => card.remove());
+                    } else {
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Notice',
+                            text: res.message
+                        });
+                    }
+                },
+                error: function () {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Something went wrong while removing the job.'
+                    });
+                }
+            });
+        });
+    </script>
+}

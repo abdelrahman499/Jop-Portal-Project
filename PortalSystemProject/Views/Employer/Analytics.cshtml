@@ -1,0 +1,333 @@
+﻿@model dynamic
+
+@{
+    ViewData["Title"] = "Job Post Analytics";
+    var jobPost = ViewBag.JobPost as BL.Dtos.JobPostDto;
+    var stats = ViewBag.Statistics as BL.Dtos.ApplicationStatisticsDto;
+    var applications = ViewBag.Applications as List<BL.Dtos.ApplicationDto>;
+}
+
+<!-- Page Title -->
+<div class="page-title light-background">
+    <div class="container">
+        <h1>Analytics: @jobPost.Title</h1>
+        <nav class="breadcrumbs">
+            <ol>
+                <li><a href="/">Home</a></li>
+                <li><a asp-action="Index">Job Posts</a></li>
+                <li class="current">Analytics</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Main Content -->
+<section class="section">
+    <div class="container">
+
+        <!-- Back Button -->
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <a asp-action="Applications" asp-route-id="@jobPost.Id" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Applications
+                </a>
+                <button class="btn btn-primary" onclick="exportToExcel()">
+                    <i class="bi bi-file-earmark-excel"></i> Export to Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- Key Metrics Row -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center border-primary">
+                    <div class="card-body">
+                        <h2 class="text-primary">@stats.TotalApplications</h2>
+                        <p class="text-muted mb-0">Total Applications</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center border-success">
+                    <div class="card-body">
+                        <h2 class="text-success">@stats.AcceptedApplications</h2>
+                        <p class="text-muted mb-0">Accepted</p>
+                        <small class="text-success">@Math.Round(stats.AcceptanceRate, 1)%</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center border-warning">
+                    <div class="card-body">
+                        <h2 class="text-warning">@stats.PendingApplications</h2>
+                        <p class="text-muted mb-0">Pending Review</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center border-danger">
+                    <div class="card-body">
+                        <h2 class="text-danger">@stats.RejectedApplications</h2>
+                        <p class="text-muted mb-0">Rejected</p>
+                        <small class="text-danger">@Math.Round(stats.RejectionRate, 1)%</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row mb-4">
+            <!-- Status Breakdown Pie Chart -->
+            <div class="col-lg-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-pie-chart"></i> Application Status Breakdown
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="statusChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Summary Table -->
+            <div class="col-lg-6">
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-table"></i> Status Summary
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th>Count</th>
+                                    <th>Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-warning">Pending</span>
+                                    </td>
+                                    <td>@stats.PendingApplications</td>
+                                    <td>@(stats.TotalApplications > 0 ? Math.Round((stats.PendingApplications * 100.0 / stats.TotalApplications), 1) : 0)%</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-info">Reviewed</span>
+                                    </td>
+                                    <td>@stats.ReviewedApplications</td>
+                                    <td>@(stats.TotalApplications > 0 ? Math.Round((stats.ReviewedApplications * 100.0 / stats.TotalApplications), 1) : 0)%</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-success">Accepted</span>
+                                    </td>
+                                    <td>@stats.AcceptedApplications</td>
+                                    <td>@(stats.TotalApplications > 0 ? Math.Round((stats.AcceptedApplications * 100.0 / stats.TotalApplications), 1) : 0)%</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-danger">Rejected</span>
+                                    </td>
+                                    <td>@stats.RejectedApplications</td>
+                                    <td>@(stats.TotalApplications > 0 ? Math.Round((stats.RejectedApplications * 100.0 / stats.TotalApplications), 1) : 0)%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Applications Timeline -->
+        <div class="row mb-4">
+            <div class="col-lg-12">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-graph-up"></i> Applications Timeline
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="timelineChart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Job Post Details -->
+        <div class="row mb-4">
+            <div class="col-lg-12">
+                <div class="card shadow">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-briefcase"></i> Job Post Details
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Posted On</h6>
+                                <p>@jobPost.PublishedAt.ToString("MMMM dd, yyyy")</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Category</h6>
+                                <p>@jobPost.JobCategoryName</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Location</h6>
+                                <p>
+                                    @if (!string.IsNullOrEmpty(jobPost.City))
+                                    {
+                                    @jobPost.City; @jobPost.Country;
+                                                                        }
+                                    else
+                                    {
+                                        <text>Remote</text>
+                                    }
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Salary Range</h6>
+                                <p>
+                                    @if (jobPost.MinSalary.HasValue && jobPost.MaxSalary.HasValue)
+                                    {
+                                        @jobPost.MinSalary
+                                       ;@jobPost.MaxSalary ;@jobPost.Currency;
+                                                                        }
+                                    else if (jobPost.MinSalary.HasValue)
+                                    {
+                                        <text>From @jobPost.MinSalary @jobPost.Currency</text>
+                                    }
+                                    else
+                                    {
+                                        <text>Not specified</text>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        // Data from server
+        const statsData = {
+            pending: @stats.PendingApplications,
+            reviewed: @stats.ReviewedApplications,
+            accepted: @stats.AcceptedApplications,
+            rejected: @stats.RejectedApplications
+        };
+
+        const applicationsData = @Html.Raw(Json.Serialize(applications ?? new List<ApplicationDto>()));
+
+        // Status Pie Chart
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Pending', 'Reviewed', 'Accepted', 'Rejected'],
+                datasets: [{
+                    data: [statsData.pending, statsData.reviewed, statsData.accepted, statsData.rejected],
+                    backgroundColor: [
+                        '#ffc107', // Yellow for Pending
+                        '#17a2b8', // Blue for Reviewed
+                        '#28a745', // Green for Accepted
+                        '#dc3545'  // Red for Rejected
+                    ],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: { size: 12 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Timeline Chart - Group applications by date
+        const dateGroups = {};
+        applicationsData.forEach(app => {
+            const date = new Date(app.appliedAt).toLocaleDateString();
+            dateGroups[date] = (dateGroups[date] || 0) + 1;
+        });
+
+        const timelineCtx = document.getElementById('timelineChart').getContext('2d');
+        new Chart(timelineCtx, {
+            type: 'line',
+            data: {
+                labels: Object.keys(dateGroups),
+                datasets: [{
+                    label: 'Applications',
+                    data: Object.values(dateGroups),
+                    borderColor: '#28a745',
+                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#28a745'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Export to Excel function
+        function exportToExcel() {
+            let csv = 'Applicant Name,Email,Applied Date,Status,Years of Experience\n';
+
+            applicationsData.forEach(app => {
+                const status = ['Pending', 'Reviewed', 'Accepted', 'Rejected'][app.status];
+                const experience = app.jobSeekerYearsOfExperience || 'N/A';
+                csv += `"${app.jobSeekerName}","${app.jobSeekerEmail}","${new Date(app.appliedAt).toLocaleDateString()}","${status}","${experience}"\n`;
+            });
+
+            // Create blob and download
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'applicants_report.csv';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+    </script>
+}

@@ -1,0 +1,179 @@
+﻿@model BL.Dtos.JobPostDto
+@{
+    ViewData["Title"] = Model.Title;
+    bool isSaved = ViewBag.IsSaved ?? false;
+    bool hasApplied = ViewBag.HasApplied ?? false;
+    Guid? applicationId = ViewBag.ApplicationId;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Job Header -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h1 class="card-title h3 mb-2">@Model.Title</h1>
+                    <h2 class="h5 text-muted mb-3">@ViewBag.CompanyName</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>📍 Location:</strong> @Model.City, @Model.Country</p>
+                            <p class="mb-1"><strong>💼 Job Type:</strong> @Model.JobTypeName</p>
+                            <p class="mb-1"><strong>📁 Category:</strong> @Model.JobCategoryName</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>💰 Salary:</strong> @Model.MinSalary - @Model.MaxSalary @Model.Currency</p>
+                            <p class="mb-1"><strong>📅 Posted:</strong> @Model.CreatedDate.ToString("MMMM dd, yyyy")</p>
+                            <p class="mb-1"><strong>🎯 Experience:</strong> @Model.MinExperienceYears - @Model.MaxExperienceYears years</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Description -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h3 class="h5 mb-0">📋 Job Description</h3>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">@Model.Description</p>
+                </div>
+            </div>
+
+            <!-- Requirements -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h3 class="h5 mb-0">✅ Requirements</h3>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">@Model.Requirements</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Action Buttons -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    @if (hasApplied)
+                    {
+                        <button class="btn btn-success btn-lg w-100 mb-2" disabled>
+                            <i class="fas fa-check"></i> Applied
+                        </button>
+
+                        @if (applicationId != null)
+                        {
+                            <a href="@Url.Action("MyApplications", "Application", new { id = applicationId })"
+                               class="btn btn-info btn-lg w-100 mb-2">
+                                View Application Status
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Apply", "Application", new { id = Model.Id })"
+                           class="btn btn-primary btn-lg w-100 mb-2">
+                            <i class="fas fa-paper-plane"></i> Apply Now
+                        </a>
+                    }
+
+                    @* @if (isSaved)
+                    {
+                        <button class="btn btn-success w-100 mb-2" disabled>
+                            <i class="fas fa-bookmark"></i> Saved
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-outline-secondary w-100 mb-2 save-job-btn" data-job-id="@Model.Id">
+                            <i class="far fa-bookmark"></i> Save Job
+                        </button>
+                    } *@
+
+                    @if (Model.CreatedByUserId != Guid.Empty)
+                    {
+                        <a asp-controller="Messages"
+                           asp-action="Conversation"
+                           asp-route-receiverId="@Model.CreatedByUserId"
+                           class="btn btn-outline-primary w-100">
+                            💬 Message Employer
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <!-- Company Info -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h3 class="h5 mb-0">🏢 About Company</h3>
+                </div>
+                <div class="card-body">
+                    <p class="card-text"><strong>Company:</strong> @ViewBag.CompanyName</p>
+                    <p class="card-text"><strong>Location:</strong> @Model.City, @Model.Country</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            // Save Job functionality
+            $('.save-job-btn').on('click', function (e) {
+                e.preventDefault();
+                var btn = this;
+                var jobId = $(btn).data('job-id');
+
+                $.ajax({
+                    url: '/SavedJob/SaveJob',
+                    type: 'POST',
+                    data: {
+                        jobPostId: jobId,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (res) {
+                        if (res.success) {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'success',
+                                title: 'Job Saved Successfully!',
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+
+                            $(btn).html('<i class="fas fa-bookmark"></i> Saved')
+                                  .removeClass('btn-outline-secondary save-job-btn')
+                                  .addClass('btn-success')
+                                  .prop('disabled', true);
+                        } else {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'info',
+                                title: res.message,
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'error',
+                            title: 'Something went wrong.',
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+
+    @Html.AntiForgeryToken()
+}

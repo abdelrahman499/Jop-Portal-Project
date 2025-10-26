@@ -1,0 +1,77 @@
+﻿<style>
+    .logo {
+        font-size: 48px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        background: linear-gradient(90deg, #ff7e5f, #feb47b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-transform: uppercase;
+        cursor: default;
+        display: inline-block;
+        font-family: 'Poppins', sans-serif;
+        transition:  1.5s ease; /* اللون يتغير ببطء */
+    }
+
+        /* تأثير الهوفر */
+        .logo:hover {
+            transition: 1.5s ease;
+            background: linear-gradient(90deg, #feb47b, #ff7e5f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    
+</style>
+
+<div class="logo">Jobify</div>
+
+
+<!-- Page Sidebar Start-->
+<div class="page-sidebar">
+    <div class="main-header-left d-none d-lg-block">
+        <div class="logo-wrapper"><a href="index.html"> <div class="logo">Jobify</div></a></div>
+    </div>
+    <div class="sidebar custom-scrollbar">
+
+        <ul class="sidebar-menu">
+            <li><a class="sidebar-header" asp-area="admin" asp-controller="Admin" asp-action="Pagebody"><i data-feather="home"></i><span>Dashboard</span></a></li>
+            
+            <li>
+                <a class="sidebar-header" href=""><i data-feather="trending-up"></i><span>Companies</span><i class="fa fa-angle-right pull-right"></i></a>
+                <ul class="sidebar-submenu">
+                    <li><a asp-area="admin" asp-controller="Company" asp-action="ManageCompany"><i class="fa fa-circle"></i>Manage-Companies</a></li>
+                </ul>
+            </li>
+            <li>
+                <a class="sidebar-header" href=""><i data-feather="users"></i><span>Users</span><i class="fa fa-angle-right pull-right"></i></a>
+                <ul class="sidebar-submenu">
+                    <li><a asp-area="admin" asp-controller="User" asp-action="Index"><i class="fa fa-circle"></i>Manage-Users</a></li>
+                </ul>
+            </li>
+            <li>
+                <a class="sidebar-header" href="#"><i data-feather="clipboard"></i><span>Jops</span><i class="fa fa-angle-right pull-right"></i></a>
+                <ul class="sidebar-submenu">
+                    <li><a asp-area="admin" asp-controller="Job" asp-action="Index"><i class="fa fa-circle"></i>Manage-Jops</a></li>
+                   
+                </ul>
+            </li>
+            <li>
+                <a class="sidebar-header" href="#"><i data-feather="clipboard"></i><span>Categories</span><i class="fa fa-angle-right pull-right"></i></a>
+                <ul class="sidebar-submenu">
+                    <li><a asp-area="admin" asp-controller="Job" asp-action="AllCategory"><i class="fa fa-circle"></i>Manage-Jops</a></li>
+
+                </ul>
+            </li>
+            <li>
+                <a class="sidebar-header" href="#"><i data-feather="clipboard"></i><span>Types</span><i class="fa fa-angle-right pull-right"></i></a>
+                <ul class="sidebar-submenu">
+                    <li><a asp-area="admin" asp-controller="Job" asp-action="AllTypes"><i class="fa fa-circle"></i>Manage-Types</a></li>
+
+                </ul>
+            </li>
+            
+        
+        </ul>
+    </div>
+</div>
+<!-- Page Sidebar Ends-->

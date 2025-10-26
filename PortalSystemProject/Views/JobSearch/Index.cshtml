@@ -1,0 +1,233 @@
+﻿@* في ملف Views/JobSearch/Index.cshtml *@
+@model PortalSystemProject.View_Models.JobSearchVM
+
+@using BL.Dtos
+@using System.Collections.Generic
+
+@* -------------------- متغيرات تهيئة الصفحة -------------------- *@
+@{
+    ViewData["Title"] = "Job Listings";
+
+    // جلب البيانات من النموذج و ViewBags
+    var pagedJobs = Model.PagedJobs;
+    var appliedJobIds = ViewBag.AppliedJobIds as List<Guid> ?? new List<Guid>();
+    var savedJobs = ViewBag.SavedJobIds as List<Guid> ?? new List<Guid>();
+
+    // إعداد البيانات اللازمة لتمرير معايير الفرز الحالية مع أزرار التقسيم
+    var routeData = new Dictionary<string, string?>
+    {
+        { "SortBy", Model.SortBy },
+        { "SortOrder", Model.SortOrder },
+        { "PageSize", Model.PageSize.ToString() }
+    };
+}
+@* ---------------------------------------------------------------- *@
+
+<h2>Job Listings (@(pagedJobs?.TotalItems ?? 0) Results)</h2>
+
+<hr />
+
+@* ==================================================================== *@
+@* 💡 أدوات الفرز (Sorting Form) - تم إلغاء حقول البحث *@
+@* ==================================================================== *@
+<form asp-controller="JobSearch" asp-action="Index" method="get" class="mb-4">
+
+    <div class="d-flex gap-2 mb-3 align-items-center">
+
+        <label for="SortBy" class="col-form-label fw-bold">Sort By:</label>
+
+        @* حقل الفرز حسب (SortBy) *@
+        <select name="SortBy" class="form-select w-auto">
+            <option value="Date" selected="@(Model.SortBy == "Date")">Date Posted (Default)</option>
+            <option value="Salary" selected="@(Model.SortBy == "Salary")">Salary (Min)</option>
+            <option value="Title" selected="@(Model.SortBy == "Title")">Title (Alphabetical)</option>
+        </select>
+
+        @* حقل ترتيب الفرز (SortOrder) *@
+        <select name="SortOrder" class="form-select w-auto">
+            <option value="desc" selected="@(Model.SortOrder == "desc")">Descending</option>
+            <option value="asc" selected="@(Model.SortOrder == "asc")">Ascending</option>
+        </select>
+
+        @* حقل إخفاء PageNumber - لكي يعود الفرز إلى الصفحة الأولى دائماً عند تغيير معيار الفرز *@
+        <input type="hidden" name="PageNumber" value="1" />
+        @* حقل إخفاء PageSize *@
+        <input type="hidden" name="PageSize" value="@Model.PageSize" />
+
+        <button type="submit" class="btn btn-secondary">Apply Sort</button>
+    </div>
+</form>
+
+<hr />
+
+@* ==================================================================== *@
+@* 💡 عرض بطاقات الوظائف (Job Cards Display) *@
+@* ==================================================================== *@
+<div class="row">
+    @if (pagedJobs != null && pagedJobs.Items != null && pagedJobs.Items.Any())
+    {
+        @foreach (var job in pagedJobs.Items)
+        {
+            var hasApplied = appliedJobIds.Contains(job.Id);
+            var isSaved = savedJobs.Contains(job.Id);
+
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-primary">@job.Title</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">@job.Company?.Name</h6>
+                        <p class="card-text">
+                            <i class="bi bi-geo-alt-fill me-1"></i> @job.City, @job.Country
+                        </p>
+                        <p class="card-text">
+                            <i class="bi bi-cash me-1">
+                            </i> job.MinSalary.GetValueOrDefault()).ToString("N0")) - @((job.MaxSalary.GetValueOrDefault()).ToString("N0")) @job.Currency
+                        </p>
+
+                        <div class="mt-auto pt-3 border-top">
+                            <a asp-action="Details" asp-controller="Jobseeker" asp-route-id="@job.Id" class="btn btn-sm btn-info me-2">Details</a>
+
+                            @if (hasApplied)
+                            {
+                                <span class="btn btn-sm btn-success disabled me-2">Applied ✓</span>
+                            }
+                            else
+                            {
+                                <a asp-action="Apply" asp-controller="Application" asp-route-id="@job.Id" class="btn btn-sm btn-primary me-2">Apply Now</a>
+                            }
+
+                            @if (isSaved)
+                            {
+                                <button class="btn btn-sm btn-success" disabled>Saved ✓</button>
+                            }
+                            else
+                            {
+                                @* زر حفظ الوظيفة مع الكود الخاص بـ JavaScript لتنفيذ الإجراء عبر AJAX *@
+                                <button class="btn btn-sm btn-outline-secondary save-job-btn" data-job-id="@job.Id">Save</button>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted">
+                        Posted: @job.CreatedDate.ToString("yyyy-MM-dd")
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="alert alert-warning" role="alert">
+                No jobs found matching the criteria.
+            </div>
+        </div>
+    }
+</div>
+
+@* ==================================================================== *@
+@* 💡 عناصر التحكم بالتقسيم (Pagination Controls) *@
+@* ==================================================================== *@
+
+@if (pagedJobs != null && pagedJobs.TotalPages > 1)
+{
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+
+            @* 1. زر الصفحة السابقة (Previous) *@
+            <li class="page-item @(pagedJobs.IsFirstPage ? "disabled" : "")">
+                <a class="page-link"
+                   asp-controller="JobSearch"
+                   asp-action="Index"
+                   asp-all-route-data="routeData"
+                   asp-route-PageNumber="@(pagedJobs.PageNumber - 1)">Previous</a>
+            </li>
+
+            @* 2. عرض أرقام الصفحات *@
+            @for (var i = 1; i <= pagedJobs.TotalPages; i++)
+            {
+                <li class="page-item @(i == pagedJobs.PageNumber ? "active" : "")">
+                    <a class="page-link"
+                       asp-controller="JobSearch"
+                       asp-action="Index"
+                       asp-all-route-data="routeData"
+                       asp-route-PageNumber="@i">@i</a>
+                </li>
+            }
+
+            @* 3. زر الصفحة التالية (Next) *@
+            <li class="page-item @(pagedJobs.IsLastPage ? "disabled" : "")">
+                <a class="page-link"
+                   asp-controller="JobSearch"
+                   asp-action="Index"
+                   asp-all-route-data="routeData"
+                   asp-route-PageNumber="@(pagedJobs.PageNumber + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}
+
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            // إضافة معالج لزر الحفظ
+            $('.save-job-btn').on('click', function (e) {
+                e.preventDefault();
+                var btn = this;
+                var jobId = $(btn).data('job-id');
+
+                // تنفيذ طلب AJAX لحفظ الوظيفة
+                $.ajax({
+                    url: '@Url.Action("SaveJob", "JobSeeker")',
+                    type: 'POST',
+                    data: {
+                        jobId: jobId,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (res) {
+                        if (res.success) {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'success',
+                                title: res.message,
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+
+                            $(btn).text('Saved ✓')
+                                  .removeClass('btn-outline-secondary')
+                                  .addClass('btn-success')
+                                  .prop('disabled', true)
+                                  .removeClass('save-job-btn');
+                        } else {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'info',
+                                title: res.message,
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'error',
+                            title: 'Something went wrong.',
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+
+    @* حقل منع هجمات CSRF (مهم لعملية الحفظ) *@
+    @Html.AntiForgeryToken()
+}

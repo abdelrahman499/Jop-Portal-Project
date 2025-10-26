@@ -1,0 +1,53 @@
+﻿@model IEnumerable<BL.Dtos.MessageDto>
+
+@{
+    ViewData["Title"] = "Inbox";
+}
+
+<link href="~/jobseeker/profile/style.css" rel="stylesheet" />
+
+<div class="job-search-container">
+    <div class="container">
+        <div class="search-card">
+            <h2>💬 Inbox</h2>
+            <p class="text-muted">Your recent conversations</p>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4">
+    @if (Model != null && Model.Any())
+    {
+        <div class="inbox-list">
+            @foreach (var convo in Model)
+            {
+                var currentUserId = Guid.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+                var isSender = convo.SenderId == currentUserId;
+                var partnerName = isSender ? convo.ReceiverName : convo.SenderName;
+                var partnerId = isSender ? convo.ReceiverId : convo.SenderId;
+
+                <a asp-controller="Messages"
+                   asp-action="Conversation"
+                   asp-route-receiverId="@partnerId"
+                   class="inbox-item d-flex justify-content-between align-items-center text-decoration-none">
+                    <div class="inbox-left">
+                        <h5 class="mb-1">@partnerName</h5>
+                        <p class="mb-0 text-muted">
+                            @((convo.Content?.Length ?? 0) > 60 ? convo.Content.Substring(0, 60) + "..." : convo.Content)
+                        </p>
+                    </div>
+                    <div class="inbox-right text-end">
+                        <span class="small text-muted">@convo.SentAt.ToString("g")</span>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="no-jobs">
+            <h3>No messages yet</h3>
+            <p>Start a conversation to see it here.</p>
+        </div>
+    }
+</div>

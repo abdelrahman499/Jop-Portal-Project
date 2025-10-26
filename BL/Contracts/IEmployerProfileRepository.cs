@@ -1,0 +1,17 @@
+﻿using BL.Dtos;
+using Domains;
+using Domains.UserModel;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BL.Contracts
+{
+    public interface IEmployerProfileRepository : IBaseServices<EmployerProfile, EmployerProfileDto>
+    {
+        public bool AddWithCompany(EmployerProfile entity, Guid companyId);
+        public EmployerProfile? GetByUserId(Guid userId);
+    }
+}

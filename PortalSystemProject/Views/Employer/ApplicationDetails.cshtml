@@ -1,0 +1,588 @@
+﻿@* @model BL.Dtos.ApplicationDto
+
+@{
+    ViewData["Title"] = "Application Details";
+    var jobPost = ViewBag.JobPost as BL.Dtos.JobPostDto;
+}
+
+<!-- Page Title -->
+<div class="page-title light-background">
+    <div class="container">
+        <h1>Application Details</h1>
+        <nav class="breadcrumbs">
+            <ol>
+                <li><a href="/">Home</a></li>
+                <li><a asp-action="Index">Job Posts</a></li>
+                <li><a asp-action="Applications" asp-route-id="@Model.JobPostId">Applications</a></li>
+                <li class="current">Details</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Main Content Section -->
+<section class="section">
+    <div class="container">
+
+        <!-- Back Button -->
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <a asp-action="Applications" asp-route-id="@Model.JobPostId" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Applications
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Applicant Information -->
+            <div class="col-lg-8">
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="bi bi-person-circle"></i> Applicant Information
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Full Name</h6>
+                                <p class="h5">@Model.JobSeekerName</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Email</h6>
+                                <p class="h5">
+                                    <a href="mailto:@Model.JobSeekerEmail">@Model.JobSeekerEmail</a>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Applied Date</h6>
+                                <p><i class="bi bi-calendar-check"></i> @Model.AppliedAt.ToString("MMMM dd, yyyy")</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Application Status</h6>
+                                <p>
+                                    @switch (Model.Status)
+                                    {
+                                        case 0:
+                                            <span class="badge bg-warning fs-6">Pending</span>
+                                            break;
+                                        case 1:
+                                            <span class="badge bg-info fs-6">Reviewed</span>
+                                            break;
+                                        case 2:
+                                            <span class="badge bg-success fs-6">Accepted</span>
+                                            break;
+                                        case 3:
+                                            <span class="badge bg-danger fs-6">Rejected</span>
+                                            break;
+                                    }
+                                </p>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Cover Letter -->
+                        <div class="mb-3">
+                            <h5 class="text-secondary">
+                                <i class="bi bi-envelope-open"></i> Cover Letter
+                            </h5>
+                            @if (!string.IsNullOrEmpty(Model.CoverLetter))
+                            {
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <p class="mb-0" style="white-space: pre-wrap;">@Model.CoverLetter</p>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No cover letter provided.</p>
+                            }
+                        </div>
+
+                        <!-- CV/Resume -->
+                        <div class="mb-3">
+                            <h5 class="text-secondary">
+                                <i class="bi bi-file-earmark-pdf"></i> Resume/CV
+                            </h5>
+                            @if (Model.CVFileId.HasValue)
+                            {
+                                <div class="btn-group" role="group">
+                                    <a asp-action="DownloadCV" asp-route-applicationId="@Model.Id"
+                                       class="btn btn-outline-primary" title="Download applicant CV">
+                                        <i class="bi bi-download"></i> Download CV
+                                    </a>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No CV uploaded.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Post Information & Actions -->
+            <div class="col-lg-4">
+                <!-- Job Post Info -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-briefcase"></i> Job Post
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>@jobPost.Title</h6>
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-tag"></i> @jobPost.JobCategoryName
+                        </p>
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-geo-alt"></i>
+                            @if (!string.IsNullOrEmpty(jobPost.City))
+                            {
+                                <text>@jobPost.City, @jobPost.Country</text>
+                            }
+                            else
+                            {
+                                <text>Remote</text>
+                            }
+                        </p>
+                        <a asp-action="Details" asp-controller="Employer" asp-route-id="@jobPost.Id"
+                           class="btn btn-sm btn-outline-info w-100">
+                            View Job Details
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card shadow">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-gear"></i> Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <!-- Update Status Buttons -->
+                            @if (Model.Status == 0 || Model.Status == 1)
+                            {
+                                <button type="button" class="btn btn-success update-status-btn"
+                                        data-id="@Model.Id" data-status="2">
+                                    <i class="bi bi-check-circle"></i> Accept Application
+                                </button>
+                            }
+
+                            @if (Model.Status != 1)
+                            {
+                                <button type="button" class="btn btn-info update-status-btn"
+                                        data-id="@Model.Id" data-status="1">
+                                    <i class="bi bi-hourglass"></i> Mark as Reviewed
+                                </button>
+                            }
+
+                            @if (Model.Status == 0 || Model.Status == 1)
+                            {
+                                <button type="button" class="btn btn-danger update-status-btn"
+                                        data-id="@Model.Id" data-status="3">
+                                    <i class="bi bi-x-circle"></i> Reject Application
+                                </button>
+                            }
+
+                            <hr />
+
+                            <!-- Contact Applicant -->
+                            <a href="mailto:@Model.JobSeekerEmail?subject=Regarding your application for @jobPost.Title"
+                               class="btn btn-outline-primary">
+                                <i class="bi bi-envelope"></i> Contact Applicant
+                            </a>
+
+                            <!-- Print -->
+                            <button onclick="window.print()" class="btn btn-outline-secondary">
+                                <i class="bi bi-printer"></i> Print
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.update-status-btn').click(function () {
+                var applicationId = $(this).data('id');
+                var status = $(this).data('status');
+                var statusText = status == 2 ? 'accept' : (status == 3 ? 'reject' : 'mark as reviewed');
+
+                if (confirm('Are you sure you want to ' + statusText + ' this application?')) {
+                    $.post('@Url.Action("UpdateApplicationStatus", "Employer")',
+                        { applicationId: applicationId, status: status },
+                        function (response) {
+                            if (response.success) {
+                                location.reload();
+                            } else {
+                                alert('Error: ' + response.message);
+                            }
+                        });
+                }
+            });
+        });
+    </script>
+} *@
+
+
+
+
+
+@model BL.Dtos.ApplicationDto
+
+@{
+    ViewData["Title"] = "Application Details";
+    var jobPost = ViewBag.JobPost as BL.Dtos.JobPostDto;
+}
+
+<!-- Page Title -->
+<div class="page-title light-background">
+    <div class="container">
+        <h1>Application Details</h1>
+        <nav class="breadcrumbs">
+            <ol>
+                <li><a href="/">Home</a></li>
+                <li><a asp-action="Index">Job Posts</a></li>
+                <li><a asp-action="Applications" asp-route-id="@Model.JobPostId">Applications</a></li>
+                <li class="current">Details</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Main Content Section -->
+<section class="section">
+    <div class="container">
+
+        <!-- Back Button -->
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <a asp-action="Applications" asp-route-id="@Model.JobPostId" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Applications
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Applicant Information & Profile -->
+            <div class="col-lg-8">
+                <!-- Basic Info Card -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="bi bi-person-circle"></i> Applicant Profile
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Name and Headline -->
+                        <div class="mb-3">
+                            <h3 class="mb-1">
+                                @if (!string.IsNullOrEmpty(Model.JobSeekerName) && Model.JobSeekerName != "Unknown")
+                                {
+                                    @Model.JobSeekerName
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Unknown Applicant</span>
+                                }
+                            </h3>
+                            @if (!string.IsNullOrEmpty(Model.JobSeekerHeadline))
+                            {
+                                <p class="text-muted mb-0">
+                                    <i class="bi bi-briefcase"></i> @Model.JobSeekerHeadline
+                                </p>
+                            }
+                        </div>
+
+                        <hr />
+
+                        <!-- Contact & Location Info -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Email</h6>
+                                <p>
+                                    @if (!string.IsNullOrEmpty(Model.JobSeekerEmail))
+                                    {
+                                        <a href="mailto:@Model.JobSeekerEmail">@Model.JobSeekerEmail</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not provided</span>
+                                    }
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Location</h6>
+                                <p>
+                                    @if (!string.IsNullOrEmpty(Model.JobSeekerCity) || !string.IsNullOrEmpty(Model.JobSeekerCountry))
+                                    {
+                                        <i class="bi bi-geo-alt"></i>
+                                        @if (!string.IsNullOrEmpty(Model.JobSeekerCity))
+                                        {
+                                            @Model.JobSeekerCity
+                                        }
+                                        @if (!string.IsNullOrEmpty(Model.JobSeekerCountry))
+                                        {
+                                            <text>,</text> @Model.JobSeekerCountry
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not specified</span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Experience -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Years of Experience</h6>
+                                <p>
+                                    @if (Model.JobSeekerYearsOfExperience.HasValue)
+                                    {
+                                        <strong>@Model.JobSeekerYearsOfExperience years</strong>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not specified</span>
+                                    }
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Application Status</h6>
+                                <p>
+                                    @switch (Model.Status)
+                                    {
+                                        case 0:
+                                            <span class="badge bg-warning fs-6">Pending</span>
+                                            break;
+                                        case 1:
+                                            <span class="badge bg-info fs-6">Reviewed</span>
+                                            break;
+                                        case 2:
+                                            <span class="badge bg-success fs-6">Accepted</span>
+                                            break;
+                                        case 3:
+                                            <span class="badge bg-danger fs-6">Rejected</span>
+                                            break;
+                                    }
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <h6 class="text-muted">Applied On</h6>
+                                <p><i class="bi bi-calendar-check"></i> @Model.AppliedAt.ToString("MMMM dd, yyyy 'at' HH:mm")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Summary -->
+                @if (!string.IsNullOrEmpty(Model.JobSeekerSummary))
+                {
+                    <div class="card shadow mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-file-text"></i> Professional Summary
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p style="white-space: pre-wrap;">@Model.JobSeekerSummary</p>
+                        </div>
+                    </div>
+                }
+
+                <!-- Cover Letter -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="bi bi-envelope-open"></i> Cover Letter
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(Model.CoverLetter))
+                        {
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <p class="mb-0" style="white-space: pre-wrap;">@Model.CoverLetter</p>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted"><i class="bi bi-info-circle"></i> No cover letter provided.</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- CV/Resume -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-file-earmark-pdf"></i> Resume/CV
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.CVFileId.HasValue && !string.IsNullOrEmpty(Model.CVFilePath))
+                        {
+                            <div class="btn-group" role="group">
+                                <a asp-action="DownloadCV" asp-route-applicationId="@Model.Id"
+                                   class="btn btn-outline-primary" title="Download applicant CV">
+                                    <i class="bi bi-download"></i> Download CV
+                                </a>
+                                <a asp-action="ViewCV" asp-route-applicationId="@Model.Id"
+                                   class="btn btn-outline-secondary" title="View CV in browser">
+                                    <i class="bi bi-eye"></i> View CV
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted"><i class="bi bi-info-circle"></i> No CV uploaded.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Post Information & Actions Sidebar -->
+            <div class="col-lg-4">
+                <!-- Job Post Info -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-briefcase"></i> Applied For
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>@jobPost.Title</h6>
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-tag"></i> @jobPost.JobCategoryName
+                        </p>
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-geo-alt"></i>
+                            @if (!string.IsNullOrEmpty(jobPost.City))
+                            {
+                                <text>@jobPost.City, @jobPost.Country</text>
+                            }
+                            else
+                            {
+                                <text>Remote</text>
+                            }
+                        </p>
+                        @if (jobPost.MinSalary.HasValue || jobPost.MaxSalary.HasValue)
+                        {
+                            <p class="text-muted mb-3">
+                                <i class="bi bi-cash-coin"></i>
+                                @if (jobPost.MinSalary.HasValue && jobPost.MaxSalary.HasValue)
+                                {
+                                    <text>@jobPost.MinSalary - @jobPost.MaxSalary @jobPost.Currency</text>
+                                }
+                                else if (jobPost.MinSalary.HasValue)
+                                {
+                                    <text>From @jobPost.MinSalary @jobPost.Currency</text>
+                                }
+                            </p>
+                        }
+                        <a asp-action="Details" asp-controller="Employer" asp-route-id="@jobPost.Id"
+                           class="btn btn-sm btn-outline-info w-100">
+                            View Job Details
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Actions Card -->
+                <div class="card shadow">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-gear"></i> Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <!-- Update Status Buttons -->
+                            @if (Model.Status == 0 || Model.Status == 1)
+                            {
+                                <button type="button" class="btn btn-success update-status-btn"
+                                        data-id="@Model.Id" data-status="2">
+                                    <i class="bi bi-check-circle"></i> Accept Application
+                                </button>
+                            }
+
+                            @if (Model.Status != 1)
+                            {
+                                <button type="button" class="btn btn-info update-status-btn"
+                                        data-id="@Model.Id" data-status="1">
+                                    <i class="bi bi-hourglass"></i> Mark as Reviewed
+                                </button>
+                            }
+
+                            @if (Model.Status == 0 || Model.Status == 1)
+                            {
+                                <button type="button" class="btn btn-danger update-status-btn"
+                                        data-id="@Model.Id" data-status="3">
+                                    <i class="bi bi-x-circle"></i> Reject Application
+                                </button>
+                            }
+
+                            <hr />
+
+                            <!-- Contact Applicant -->
+                            @if (!string.IsNullOrEmpty(Model.JobSeekerEmail))
+                            {
+                                <a href="mailto:@Model.JobSeekerEmail?subject=Regarding your application for @jobPost.Title"
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-envelope"></i> Contact
+                                </a>
+                            }
+
+                            <!-- Print -->
+                            <button onclick="window.print()" class="btn btn-outline-secondary">
+                                <i class="bi bi-printer"></i> Print
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.update-status-btn').click(function () {
+                var applicationId = $(this).data('id');
+                var status = $(this).data('status');
+                var statusText = status == 2 ? 'accept' : (status == 3 ? 'reject' : 'mark as reviewed');
+
+                if (confirm('Are you sure you want to ' + statusText + ' this application?')) {
+                    $.post('@Url.Action("UpdateApplicationStatus", "Employer")',
+                        { applicationId: applicationId, status: status },
+                        function (response) {
+                            if (response.success) {
+                                location.reload();
+                            } else {
+                                alert('Error: ' + response.message);
+                            }
+                        });
+                }
+            });
+        });
+    </script>
+}

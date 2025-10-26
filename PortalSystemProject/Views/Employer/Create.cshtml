@@ -1,0 +1,155 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@model BL.Dtos.JobPostDto
+
+@{
+    ViewData["Title"] = "Create Job Post";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-plus-circle"></i> Create New Job Post
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- Job Title -->
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label">Job Title *</label>
+                            <input asp-for="Title" class="form-control" placeholder="e.g. Senior Software Developer" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Job Description *</label>
+                            <textarea asp-for="Description" class="form-control" rows="5"
+                                      placeholder="Describe the role, responsibilities, and what makes this opportunity great..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <!-- Requirements -->
+                        <div class="mb-3">
+                            <label asp-for="Requirements" class="form-label">Requirements</label>
+                            <textarea asp-for="Requirements" class="form-control" rows="4"
+                                      placeholder="List the required skills, qualifications, and experience..."></textarea>
+                            <span asp-validation-for="Requirements" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <!-- Job Category -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="JobCategoryId" class="form-label">Category *</label>
+                                <select asp-for="JobCategoryId" class="form-select" asp-items="ViewBag.JobCategories">
+                                    <option value="">-- Select Category --</option>
+                                </select>
+                                <span asp-validation-for="JobCategoryId" class="text-danger"></span>
+                            </div>
+
+                            <!-- Job Type -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="JobTypeId" class="form-label">Job Type</label>
+                                <select asp-for="JobTypeId" class="form-select" asp-items="ViewBag.JobTypes">
+                                    <option value="">-- Select Type --</option>
+                                </select>
+                                <span asp-validation-for="JobTypeId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Country -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Country" class="form-label">Country</label>
+                                <input asp-for="Country" class="form-control" placeholder="e.g. Egypt" />
+                                <span asp-validation-for="Country" class="text-danger"></span>
+                            </div>
+
+                            <!-- City -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="City" class="form-label">City</label>
+                                <input asp-for="City" class="form-control" placeholder="e.g. Cairo" />
+                                <span asp-validation-for="City" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Experience Years -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="MinExperienceYears" class="form-label">Min Experience (Years)</label>
+                                <input asp-for="MinExperienceYears" type="number" class="form-control" min="0" max="50" />
+                                <span asp-validation-for="MinExperienceYears" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="MaxExperienceYears" class="form-label">Max Experience (Years)</label>
+                                <input asp-for="MaxExperienceYears" type="number" class="form-control" min="0" max="50" />
+                                <span asp-validation-for="MaxExperienceYears" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Salary Range -->
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="MinSalary" class="form-label">Min Salary</label>
+                                <input asp-for="MinSalary" type="number" class="form-control" step="0.01" />
+                                <span asp-validation-for="MinSalary" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="MaxSalary" class="form-label">Max Salary</label>
+                                <input asp-for="MaxSalary" type="number" class="form-control" step="0.01" />
+                                <span asp-validation-for="MaxSalary" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Currency" class="form-label">Currency</label>
+                                <select asp-for="Currency" class="form-select">
+                                    <option value="EGP">EGP - Egyptian Pound</option>
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="SAR">SAR - Saudi Riyal</option>
+                                    <option value="AED">AED - UAE Dirham</option>
+                                </select>
+                                <span asp-validation-for="Currency" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Is Active -->
+                        <div class="mb-3 form-check">
+                            <input asp-for="IsActive" type="checkbox" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label">
+                                Active (Job will be visible to job seekers)
+                            </label>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Create Job Post
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

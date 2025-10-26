@@ -1,0 +1,84 @@
+﻿@model IEnumerable<RegisterDto>
+
+@{
+    ViewData["Title"] = "Users List";
+}
+
+<div class="page-body">
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card shadow-sm">
+                    <div class="card-header  text-white" style="background-color:#32383e !important; color:white !important;">
+                        <h5 class="mb-0" style= "color:white !important;">Registered Users</h5>
+                </div>
+                <div class="card-body">
+                   
+                    <div class="table-responsive" >
+                        <table class="table table-bordered table-striped align-middle text-center" >
+                                <thead class="table-primary" style="background-color:#32383e !important; color:white;">
+                                <tr>
+                                    <th>User Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Details</th>
+                                    <th>Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>@item.UserName</td>
+                                            <td>@item.Email</td>
+                                            <td>@item.Phone</td>
+                                            <td>@item.Role</td>
+                                                <td>
+                                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm text-white">
+                                                        <i class="fa fa-eye"></i> Details
+                                                    </a>
+                                                </td>
+                                           
+                                            
+                                            <td>
+                                                    <form asp-action="ToggleBlock" method="post" style="display:inline">
+                                                        <input type="hidden" name="id" value="@item.Id" />
+                                                        @if (item.IsDeleted)
+                                                        {
+                                                            <button type="submit" class="btn btn-success btn-sm">
+                                                                <i class="fa fa-unlock"></i> Unblock
+                                                            </button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button type="submit" class="btn btn-danger btn-sm" style="background-color:crimson !important;">
+                                                                <i class="fa fa-ban"></i> Block
+                                                            </button>
+                                                        }
+                                                    </form>
+
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-3">
+                                            No registered users found.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>

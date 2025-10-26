@@ -1,0 +1,572 @@
+﻿@* @model IEnumerable<BL.Dtos.JobPostDto>
+@{
+    ViewData["Title"] = "Job Search";
+    var categories = ViewBag.Categories as List<BL.Dtos.JobCategoryDto>;
+    var appliedJobIds = ViewBag.AppliedJobIds as List<Guid> ?? new List<Guid>();
+    var savedJobs = ViewBag.SavedJobIds as List<Guid> ?? new List<Guid>();
+    var recentlyPostedJobs = ViewBag.RecentlyPostedJobs as List<BL.Dtos.JobPostDto> ?? new List<BL.Dtos.JobPostDto>();
+    var trendingJobs = ViewBag.TrendingJobs as List<BL.Dtos.JobPostDto> ?? new List<BL.Dtos.JobPostDto>();
+    var showSpecialSections = ViewBag.ShowSpecialSections as bool? ?? true;
+}
+}
+
+<link href="~/jobseeker/profile/style.css" rel="stylesheet" />
+
+<div class="job-search-container">
+    <div class="container">
+        <div class="search-card">
+            <h2>🎯 Find Your Dream Job</h2>
+            <form asp-action="Index" method="get" class="search-form">
+                <input type="text" name="keyword" value="@ViewBag.Keyword"
+                       class="form-control" placeholder="Job title, keywords..." />
+                <input type="text" name="location" value="@ViewBag.Location"
+                       class="form-control" placeholder="City or country..." />
+                <select name="categoryId" class="form-select">
+                    <option value="">All Categories</option>
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat.Id" selected="@(ViewBag.SelectedCategory == cat.Id)">
+                            @cat.Name
+                        </option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-search">Search</button>
+                <a asp-action="Index" asp-controller="JobSearch" class="btn btn-sort">Sort</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    @if (Model.Any())
+    {
+        <div class="jobs-grid">
+            @foreach (var job in Model)
+            {
+                var hasApplied = appliedJobIds.Contains(job.Id);
+                var isSaved = savedJobs.Contains(job.Id);
+
+                <div class="job-card">
+                    <div class="job-card-header">
+                        <div style="font-size: 0.875rem; opacity: 0.9;">Featured Job</div>
+                    </div>
+                    <div class="job-card-body">
+                        <h5 class="job-title">@job.Title</h5>
+                        <p class="job-location">@job.City, @job.Country</p>
+
+                        <div class="job-actions">
+                            <a asp-action="Details" asp-route-id="@job.Id"
+                               class="btn btn-details btn-job">View Details</a>
+
+                            @if (hasApplied)
+                            {
+                                <button type="button" class="btn btn-applied btn-job" disabled>
+                                    ✓ Applied
+                                </button>
+                            }
+                            else
+                            {
+                                <a asp-controller="Application" asp-action="Apply" asp-route-id="@job.Id"
+                                   class="btn btn-apply btn-job">Apply Now</a>
+                            }
+
+                            @if (isSaved)
+                            {
+                                <button type="button"
+                                        class="btn btn-saved btn-job save-toggle-btn"
+                                        data-job-id="@job.Id"
+                                        data-is-saved="true">
+                                    Saved
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        class="btn btn-save btn-job save-toggle-btn"
+                                        data-job-id="@job.Id"
+                                        data-is-saved="false">
+                                    Save Job
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="no-jobs">
+            <h3>No jobs found</h3>
+            <p>Try adjusting your search criteria</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const buttons = document.querySelectorAll('.save-toggle-btn');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const jobId = this.dataset.jobId;
+                    const isSaved = this.dataset.isSaved === 'true';
+                    const actionUrl = isSaved
+                        ? '@Url.Action("UnsaveJob", "JobSeeker")'
+                        : '@Url.Action("SaveJob", "JobSeeker")';
+
+                    // إضافة Loading State
+                    this.classList.add('saving');
+                    const originalText = this.textContent;
+                    this.textContent = '';
+
+                    fetch(actionUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: new URLSearchParams({ jobId })
+                    })
+                        .then(res => res.json())
+                        .then(data => {
+                            this.classList.remove('saving');
+
+                            if (data.success) {
+                                if (isSaved) {
+                                    // Unsave - تحويل من Saved لـ Save
+                                    this.classList.remove('btn-saved');
+                                    this.classList.add('btn-save');
+                                    this.textContent = 'Save Job';
+                                    this.dataset.isSaved = 'false';
+
+                                    Swal.fire({
+                                        toast: true,
+                                        position: 'top-end',
+                                        icon: 'info',
+                                        title: '☆ Job Removed',
+                                        text: 'Job removed from saved list',
+                                        showConfirmButton: false,
+                                        timer: 2000,
+                                        timerProgressBar: true,
+                                        background: '#f0f4ff',
+                                        color: '#667eea',
+                                        iconColor: '#667eea'
+                                    });
+                                } else {
+                                    // Save - تحويل من Save لـ Saved
+                                    this.classList.remove('btn-save');
+                                    this.classList.add('btn-saved');
+                                    this.textContent = 'Saved';
+                                    this.dataset.isSaved = 'true';
+
+                                    Swal.fire({
+                                        toast: true,
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: '★ Job Saved!',
+                                        text: 'Job added to your saved list',
+                                        showConfirmButton: false,
+                                        timer: 2000,
+                                        timerProgressBar: true,
+                                        background: '#fef3c7',
+                                        color: '#92400e',
+                                        iconColor: '#f59e0b'
+                                    });
+                                }
+                            } else {
+                                this.textContent = originalText;
+                                Swal.fire({
+                                    toast: true,
+                                    position: 'top-end',
+                                    icon: 'info',
+                                    title: data.message,
+                                    showConfirmButton: false,
+                                    timer: 2000,
+                                    timerProgressBar: true
+                                });
+                            }
+                        })
+                        .catch(() => {
+                            this.classList.remove('saving');
+                            this.textContent = originalText;
+
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'error',
+                                title: 'Oops! Something went wrong',
+                                text: 'Please try again',
+                                showConfirmButton: false,
+                                timer: 2000,
+                                timerProgressBar: true
+                            });
+                        });
+                });
+            });
+        });
+    </script>
+
+    @Html.AntiForgeryToken()
+} *@
+
+
+
+
+
+
+@model PortalSystemProject.View_Models.JobSeekerDashboardViewModel
+@{
+    ViewData["Title"] = "Job Search";
+    var categories = ViewBag.Categories as List<BL.Dtos.JobCategoryDto>;
+    var appliedJobIds = ViewBag.AppliedJobIds as List<Guid> ?? new List<Guid>();
+    var savedJobs = ViewBag.SavedJobIds as List<Guid> ?? new List<Guid>();
+
+    // 🟢 الجديد: جلب بيانات الأقسام الخاصة من الـ Model
+    var recentlyPostedJobs = Model.RecentlyPostedJobs ?? new List<BL.Dtos.JobPostDto>();
+    var trendingJobs = Model.TrendingJobs ?? new List<BL.Dtos.JobPostDto>();
+    var allJobs = Model.AllJobs ?? new List<BL.Dtos.JobPostDto>();
+    var showSpecialSections = ViewBag.ShowSpecialSections as bool? ?? true;
+}
+
+<link href="~/jobseeker/profile/style.css" rel="stylesheet" />
+
+<div class="job-search-container">
+    <div class="container">
+        <div class="search-card">
+            <h2>🎯 Find Your Dream Job</h2>
+            <form asp-action="Index" method="get" class="search-form">
+                <input type="text" name="keyword" value="@ViewBag.Keyword"
+                       class="form-control" placeholder="Job title, keywords..." />
+                <input type="text" name="location" value="@ViewBag.Location"
+                       class="form-control" placeholder="City or country..." />
+                <select name="categoryId" class="form-select">
+                    <option value="">All Categories</option>
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat.Id" selected="@(ViewBag.SelectedCategory == cat.Id)">
+                            @cat.Name
+                        </option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-search">Search</button>
+                <a asp-action="Index" asp-controller="JobSearch" class="btn btn-sort">Sort</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+
+    @* 🟢 الجديد: Recently Posted Jobs Section *@
+    @if (showSpecialSections && recentlyPostedJobs.Any())
+    {
+        <div class="section-header">
+            <h3>🔥 Recently Posted</h3>
+            <p>Newest opportunities waiting for you</p>
+        </div>
+
+        <div class="jobs-grid">
+            @foreach (var job in recentlyPostedJobs)
+            {
+                var hasApplied = appliedJobIds.Contains(job.Id);
+                var isSaved = savedJobs.Contains(job.Id);
+
+                <div class="job-card recent-job">
+                    <div class="job-card-header">
+                        <span class="badge-new">NEW</span>
+                        <div style="font-size: 0.875rem; opacity: 0.9;">
+                            @job.PublishedAt.ToString("MMM dd")
+                        </div>
+                    </div>
+                    <div class="job-card-body">
+                        <h5 class="job-title">@job.Title</h5>
+                        <p class="job-location"> @job.City, @job.Country</p>
+                        <p class="job-salary">💵 @job.MinSalary - @job.MaxSalary @job.Currency</p>
+
+                        <div class="job-actions">
+                            <a asp-action="Details" asp-route-id="@job.Id" class="btn btn-details btn-job">View Details</a>
+
+                            @if (hasApplied)
+                            {
+                                <button class="btn btn-applied btn-job" disabled>✓ Applied</button>
+                            }
+                            else
+                            {
+                                <a asp-controller="Application" asp-action="Apply" asp-route-id="@job.Id"
+                                   class="btn btn-apply btn-job">Apply Now</a>
+                            }
+
+                            @if (isSaved)
+                            {
+                                <button type="button"
+                                        class="btn btn-saved btn-job save-toggle-btn"
+                                        data-job-id="@job.Id"
+                                        data-is-saved="true">
+                                    Saved
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        class="btn btn-save btn-job save-toggle-btn"
+                                        data-job-id="@job.Id"
+                                        data-is-saved="false">
+                                    Save Job
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <hr class="section-divider" />
+    }
+
+    @* 🟢 الجديد: Trending Jobs Section *@
+    @if (showSpecialSections && trendingJobs.Any())
+    {
+        <div class="section-header">
+            <h3>🚀 Trending Jobs</h3>
+            <p>Most popular opportunities right now</p>
+        </div>
+
+        <div class="jobs-grid">
+            @foreach (var job in trendingJobs)
+            {
+                var hasApplied = appliedJobIds.Contains(job.Id);
+                var isSaved = savedJobs.Contains(job.Id);
+
+                <div class="job-card trending-job">
+                    <div class="job-card-header">
+                        <span class="badge-trending">TRENDING</span>
+                        <div style="font-size: 0.875rem; opacity: 0.9;">Hot Opportunity</div>
+                    </div>
+                    <div class="job-card-body">
+                        <h5 class="job-title">@job.Title</h5>
+                        <p class="job-location"> @job.City, @job.Country</p>
+                        <p class="job-salary">💵 @job.MinSalary - @job.MaxSalary @job.Currency</p>
+
+                        <div class="job-actions">
+                            <a asp-action="Details" asp-route-id="@job.Id" class="btn btn-details btn-job">View Details</a>
+
+                            @if (hasApplied)
+                            {
+                                <button class="btn btn-applied btn-job" disabled>✓ Applied</button>
+                            }
+                            else
+                            {
+                                <a asp-controller="Application" asp-action="Apply" asp-route-id="@job.Id"
+                                   class="btn btn-apply btn-job">Apply Now</a>
+                            }
+
+                            @if (isSaved)
+                            {
+                                <button type="button"
+                                        class="btn btn-saved btn-job save-toggle-btn"
+                                        data-job-id="@job.Id"
+                                        data-is-saved="true">
+                                    Saved
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        class="btn btn-save btn-job save-toggle-btn"
+                                        data-job-id="@job.Id"
+                                        data-is-saved="false">
+                                    Save Job
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <hr class="section-divider" />
+
+        @* 🟢 الجديد: عنوان قسم الوظائف الرئيسي *@
+        <div class="section-header">
+            <h3>💼 All Job Opportunities</h3>
+            <p>Browse through all available positions</p>
+        </div>
+    }
+
+    @* الكود الأصلي يبقى كما هو مع تعديل بسيط *@
+    @if (allJobs.Any())
+    {
+        <div class="jobs-grid">
+            @foreach (var job in allJobs)
+            {
+                var hasApplied = appliedJobIds.Contains(job.Id);
+                var isSaved = savedJobs.Contains(job.Id);
+
+                <div class="job-card">
+                    <div class="job-card-header">
+                        <div style="font-size: 0.875rem; opacity: 0.9;">Featured Job</div>
+                    </div>
+                    <div class="job-card-body">
+                        <h5 class="job-title">@job.Title</h5>
+                        <p class="job-location">@job.City, @job.Country</p>
+
+                        <div class="job-actions">
+                            <a asp-action="Details" asp-route-id="@job.Id"
+                               class="btn btn-details btn-job">View Details</a>
+
+                            @if (hasApplied)
+                            {
+                                <button type="button" class="btn btn-applied btn-job" disabled>
+                                    ✓ Applied
+                                </button>
+                            }
+                            else
+                            {
+                                <a asp-controller="Application" asp-action="Apply" asp-route-id="@job.Id"
+                                   class="btn btn-apply btn-job">Apply Now</a>
+                            }
+
+                            @if (isSaved)
+                            {
+                                <button type="button"
+                                        class="btn btn-saved btn-job save-toggle-btn"
+                                        data-job-id="@job.Id"
+                                        data-is-saved="true">
+                                    Saved
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        class="btn btn-save btn-job save-toggle-btn"
+                                        data-job-id="@job.Id"
+                                        data-is-saved="false">
+                                    Save Job
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="no-jobs">
+            <h3>No jobs found</h3>
+            <p>Try adjusting your search criteria</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const buttons = document.querySelectorAll('.save-toggle-btn');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const jobId = this.dataset.jobId;
+                    const isSaved = this.dataset.isSaved === 'true';
+                    const actionUrl = isSaved
+                        ? '@Url.Action("UnsaveJob", "JobSeeker")'
+                        : '@Url.Action("SaveJob", "JobSeeker")';
+
+                    // إضافة Loading State
+                    this.classList.add('saving');
+                    const originalText = this.textContent;
+                    this.textContent = '';
+
+                    fetch(actionUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: new URLSearchParams({ jobId })
+                    })
+                        .then(res => res.json())
+                        .then(data => {
+                            this.classList.remove('saving');
+
+                            if (data.success) {
+                                if (isSaved) {
+                                    // Unsave - تحويل من Saved لـ Save
+                                    this.classList.remove('btn-saved');
+                                    this.classList.add('btn-save');
+                                    this.textContent = 'Save Job';
+                                    this.dataset.isSaved = 'false';
+
+                                    Swal.fire({
+                                        toast: true,
+                                        position: 'top-end',
+                                        icon: 'info',
+                                        title: '☆ Job Removed',
+                                        text: 'Job removed from saved list',
+                                        showConfirmButton: false,
+                                        timer: 2000,
+                                        timerProgressBar: true,
+                                        background: '#f0f4ff',
+                                        color: '#667eea',
+                                        iconColor: '#667eea'
+                                    });
+                                } else {
+                                    // Save - تحويل من Save لـ Saved
+                                    this.classList.remove('btn-save');
+                                    this.classList.add('btn-saved');
+                                    this.textContent = 'Saved';
+                                    this.dataset.isSaved = 'true';
+
+                                    Swal.fire({
+                                        toast: true,
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: '★ Job Saved!',
+                                        text: 'Job added to your saved list',
+                                        showConfirmButton: false,
+                                        timer: 2000,
+                                        timerProgressBar: true,
+                                        background: '#fef3c7',
+                                        color: '#92400e',
+                                        iconColor: '#f59e0b'
+                                    });
+                                }
+                            } else {
+                                this.textContent = originalText;
+                                Swal.fire({
+                                    toast: true,
+                                    position: 'top-end',
+                                    icon: 'info',
+                                    title: data.message,
+                                    showConfirmButton: false,
+                                    timer: 2000,
+                                    timerProgressBar: true
+                                });
+                            }
+                        })
+                        .catch(() => {
+                            this.classList.remove('saving');
+                            this.textContent = originalText;
+
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'error',
+                                title: 'Oops! Something went wrong',
+                                text: 'Please try again',
+                                showConfirmButton: false,
+                                timer: 2000,
+                                timerProgressBar: true
+                            });
+                        });
+                });
+            });
+        });
+    </script>
+
+    @Html.AntiForgeryToken()
+}

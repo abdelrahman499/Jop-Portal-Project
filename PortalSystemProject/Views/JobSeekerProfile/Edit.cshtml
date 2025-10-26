@@ -1,0 +1,126 @@
+﻿@model PortalSystemProject.Models.EditJobSeekerProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<link href="~/jobseeker/profile/style.css" rel="stylesheet" />
+
+<div class="edit-profile-page mt-5 mb-5">
+
+    <!-- Gradient Header -->
+    <div class="profile-header text-center text-white py-5">
+        <h2 class="fw-bold mb-2">Edit Profile</h2>
+        <p class="mb-0 opacity-75">Update your personal info, profile details, and CV</p>
+    </div>
+
+    <div class="container">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data" class="mt-4">
+            <div class="profile-card shadow-lg rounded-4 p-4">
+
+                <!-- PERSONAL INFO -->
+                <h4 class="section-title mb-3">Personal Information</h4>
+
+                <div class="mb-3">
+                    <label asp-for="Profile.UserName" class="form-label"></label>
+                    <input asp-for="Profile.UserName" class="form-control" />
+                    <span asp-validation-for="Profile.UserName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Profile.Email" class="form-label"></label>
+                    <input asp-for="Profile.Email" class="form-control" type="email" />
+                    <span asp-validation-for="Profile.Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Profile.Phone" class="form-label"></label>
+                    <input asp-for="Profile.Phone"
+                           class="form-control"
+                           type="tel"
+                           pattern="\+?\d*"
+                           title="Only numbers are allowed"
+                           required />
+                    <span asp-validation-for="Profile.Phone" class="text-danger"></span>
+                </div>
+
+                <hr class="section-divider" />
+
+                <!-- PROFILE DETAILS -->
+                <h4 class="section-title mb-3">Profile Details</h4>
+
+                <div class="mb-3">
+                    <label asp-for="Profile.Headline" class="form-label"></label>
+                    <input asp-for="Profile.Headline" class="form-control" />
+                    <span asp-validation-for="Profile.Headline" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Profile.Summary" class="form-label"></label>
+                    <textarea asp-for="Profile.Summary" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Profile.Summary" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Profile.Country" class="form-label"></label>
+                        <input asp-for="Profile.Country" class="form-control" />
+                        <span asp-validation-for="Profile.Country" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Profile.City" class="form-label"></label>
+                        <input asp-for="Profile.City" class="form-control" />
+                        <span asp-validation-for="Profile.City" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Profile.YearsOfExperience" class="form-label"></label>
+                    <input asp-for="Profile.YearsOfExperience" class="form-control" type="number" />
+                    <span asp-validation-for="Profile.YearsOfExperience" class="text-danger"></span>
+                </div>
+
+                <hr class="section-divider" />
+
+                <!-- UPLOAD CV -->
+                <h4 class="section-title mb-3">Upload CV</h4>
+                <div class="mb-3">
+                    <input asp-for="NewCVFile" type="file" class="form-control" accept=".pdf,.doc,.docx" />
+                    <span asp-validation-for="NewCVFile" class="text-danger"></span>
+                </div>
+
+                <hr class="section-divider" />
+
+                <!-- CHANGE PASSWORD -->
+                <h4 class="section-title mb-3">Change Password</h4>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="NewPassword" class="form-label">New Password</label>
+                        <input asp-for="NewPassword" type="password" class="form-control" />
+                        <span asp-validation-for="NewPassword" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
+                        <input asp-for="ConfirmPassword" type="password" class="form-control" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="text-end mt-4">
+                    <button type="submit" class="btn btn-gradient px-4 py-2">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                    <a asp-action="Profile" class="btn btn-outline-secondary ms-2 px-4 py-2">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

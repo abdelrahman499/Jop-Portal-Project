@@ -1,0 +1,118 @@
+﻿@using BL.Dtos
+@model PortalSystemProject.View_Models.ApplyViewModel
+@{
+    ViewData["Title"] = $"Apply for {Model?.JobTitle ?? "Job"}";
+}
+
+<link href="~/application/style.css" rel="stylesheet" />
+
+<div class="apply-container">
+    <div class="apply-card">
+        <div class="apply-header">
+            <h2>🚀 Apply for Position</h2>
+            <div class="job-title-badge">@Model?.JobTitle</div>
+        </div>
+
+        <form asp-controller="Application" asp-action="Apply" method="post">
+            <input type="hidden" asp-for="JobPostId" />
+
+            <!-- Cover Letter Section -->
+            <div class="form-section">
+                <label asp-for="CoverLetter" class="form-label cover-letter-label">Cover Letter</label>
+                <textarea asp-for="CoverLetter"
+                          class="form-control"
+                          rows="8"
+                          placeholder="Tell us why you're a great fit for this position...&#10;&#10;• Highlight your relevant experience&#10;• Explain your motivation&#10;• Show your enthusiasm"></textarea>
+                <span asp-validation-for="CoverLetter" class="text-danger"></span>
+                <div class="helper-text">
+                    Write a personalized message to make your application stand out
+                </div>
+            </div>
+
+            <!-- CV Selection Section -->
+            <div class="form-section">
+                <label asp-for="SelectedCVFileId" class="form-label cv-label">Select Your CV</label>
+
+                @if (Model.ExistingCVs != null && Model.ExistingCVs.Any())
+                {
+                    <div class="cv-select-wrapper">
+                        <select asp-for="SelectedCVFileId" class="form-select">
+                            <option value="">-- Choose your CV from the list --</option>
+                            @foreach (var cv in Model.ExistingCVs)
+                            {
+                                <option value="@cv.Id">📄 @cv.FileName</option>
+                            }
+                        </select>
+                    </div>
+                    <span asp-validation-for="SelectedCVFileId" class="text-danger"></span>
+                    <div class="helper-text">
+                        Make sure to select the most updated version of your CV
+                    </div>
+                }
+                else
+                {
+                    <div class="warning-box">
+                        <div>
+                            <p><strong>No CV Found!</strong></p>
+                            <p>You need to upload your CV to your profile before applying for jobs.</p>
+                            <a asp-controller="JobSeekerProfile" asp-action="Profile" class="btn-upload-cv">
+                                📤 Upload CV to Profile
+                            </a>
+                        </div>
+                    </div>
+                    <input type="hidden" asp-for="SelectedCVFileId" value="" />
+                }
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                @if (Model.ExistingCVs != null && Model.ExistingCVs.Any())
+                {
+                    <button type="submit" class="btn-submit">
+                        ✅ Submit Application
+                    </button>
+                }
+                else
+                {
+                    <button type="button" class="btn-submit" disabled>
+                        🔒 Submit Application (Upload CV First)
+                    </button>
+                }
+                <a asp-action="Index" asp-controller="JobSeeker" class="btn-cancel">
+                    ❌ Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // إضافة تأثير على textarea عند الكتابة
+        document.querySelector('textarea').addEventListener('input', function() {
+            if (this.value.length > 50) {
+                this.classList.add('is-valid');
+                this.classList.remove('is-invalid');
+            } else {
+                this.classList.remove('is-valid');
+            }
+        });
+
+        // إضافة تأثير على select عند الاختيار
+        const selectElement = document.querySelector('select[name="SelectedCVFileId"]');
+        if (selectElement) {
+            selectElement.addEventListener('change', function() {
+                if (this.value) {
+                    this.classList.add('is-valid');
+                    this.classList.remove('is-invalid');
+                } else {
+                    this.classList.remove('is-valid');
+                }
+            });
+        }
+    </script>
+}

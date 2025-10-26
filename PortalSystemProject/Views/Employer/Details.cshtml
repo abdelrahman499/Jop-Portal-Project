@@ -1,0 +1,181 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model BL.Dtos.JobPostDto
+
+@{
+    ViewData["Title"] = "Job Post Details";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Job Post Details
+                    </h3>
+                </div>
+                <div class="card-body">
+
+                    <!-- Job Title -->
+                    <div class="mb-4">
+                        <h2 class="text-primary">@Model.Title</h2>
+                        <div class="d-flex gap-2 mt-2">
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">Inactive</span>
+                            }
+                            <span class="badge bg-info">@Model.JobCategoryName</span>
+                            @if (!string.IsNullOrEmpty(Model.JobTypeName))
+                            {
+                                <span class="badge bg-secondary">@Model.JobTypeName</span>
+                            }
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Job Description -->
+                    <div class="mb-4">
+                        <h5 class="text-secondary">
+                            <i class="fas fa-file-alt"></i> Description
+                        </h5>
+                        <p class="text-justify">@Model.Description</p>
+                    </div>
+
+                    <!-- Requirements -->
+                    @if (!string.IsNullOrEmpty(Model.Requirements))
+                    {
+                        <div class="mb-4">
+                            <h5 class="text-secondary">
+                                <i class="fas fa-list-check"></i> Requirements
+                            </h5>
+                            <p class="text-justify">@Model.Requirements</p>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <!-- Job Details Grid -->
+                    <div class="row mb-4">
+                        <!-- Location -->
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-secondary">
+                                <i class="fas fa-map-marker-alt"></i> Location
+                            </h6>
+                            <p class="mb-0">
+                                @if (!string.IsNullOrEmpty(Model.City))
+                                {
+                                    <text>@Model.City, @Model.Country</text>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Remote / Not Specified</span>
+                                }
+                            </p>
+                        </div>
+
+                        <!-- Experience -->
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-secondary">
+                                <i class="fas fa-briefcase"></i> Experience Required
+                            </h6>
+                            <p class="mb-0">
+                                @if (Model.MinExperienceYears.HasValue || Model.MaxExperienceYears.HasValue)
+                                {
+                                    if (Model.MinExperienceYears.HasValue && Model.MaxExperienceYears.HasValue)
+                                    {
+                                        <text>@Model.MinExperienceYears - @Model.MaxExperienceYears years</text>
+                                    }
+                                    else if (Model.MinExperienceYears.HasValue)
+                                    {
+                                        <text>Minimum @Model.MinExperienceYears years</text>
+                                    }
+                                    else
+                                    {
+                                        <text>Up to @Model.MaxExperienceYears years</text>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Not Specified</span>
+                                }
+                            </p>
+                        </div>
+
+                        <!-- Salary -->
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-secondary">
+                                <i class="fas fa-money-bill-wave"></i> Salary Range
+                            </h6>
+                            <p class="mb-0">
+                                @if (Model.MinSalary.HasValue || Model.MaxSalary.HasValue)
+                                {
+                                    if (Model.MinSalary.HasValue && Model.MaxSalary.HasValue)
+                                    {
+                                        <text>@Model.MinSalary.Value.ToString("N0") - @Model.MaxSalary.Value.ToString("N0") @Model.Currency</text>
+                                    }
+                                    else if (Model.MinSalary.HasValue)
+                                    {
+                                        <text>From @Model.MinSalary.Value.ToString("N0") @Model.Currency</text>
+                                    }
+                                    else
+                                    {
+                                        <text>Up to @Model.MaxSalary.Value.ToString("N0") @Model.Currency</text>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Negotiable</span>
+                                }
+                            </p>
+                        </div>
+
+                        <!-- Published Date -->
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-secondary">
+                                <i class="fas fa-calendar-alt"></i> Published On
+                            </h6>
+                            <p class="mb-0">@Model.PublishedAt.ToString("MMMM dd, yyyy")</p>
+                        </div>
+
+                        <!-- Expiry Date -->
+                        @if (Model.ExpiresAt.HasValue)
+                        {
+                            <div class="col-md-6 mb-3">
+                                <h6 class="text-secondary">
+                                    <i class="fas fa-clock"></i> Expires On
+                                </h6>
+                                <p class="mb-0">@Model.ExpiresAt.Value.ToString("MMMM dd, yyyy")</p>
+                            </div>
+                        }
+                    </div>
+
+                    <hr />
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                        <div>
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

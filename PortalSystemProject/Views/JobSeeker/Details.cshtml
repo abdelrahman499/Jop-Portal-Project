@@ -1,0 +1,219 @@
+﻿@model BL.Dtos.JobPostDto
+@{
+    ViewData["Title"] = Model.Title;
+    bool isSaved = ViewBag.IsSaved ?? false;
+    bool hasApplied = ViewBag.HasApplied ?? false;
+    Guid? applicationId = ViewBag.ApplicationId;
+}
+
+<link href="~/jobseeker/details/style.css" rel="stylesheet" />
+<div class="job-details-hero">
+    <div class="container">
+        <a href="javascript:history.back()" class="back-link">Back to Jobs</a>
+        <h1 style="font-size: 2.5rem; font-weight: 700; margin: 0;">Job Details</h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="job-details-card">
+        <!-- Header -->
+        <div class="job-header">
+            <h1 class="job-main-title">@Model.Title</h1>
+            <div class="job-meta">
+                <div class="job-meta-item location-meta">
+                    <strong>Location:</strong> @Model.City, @Model.Country
+                </div>
+            </div>
+        </div>
+
+        <!-- Description Section -->
+        <div class="job-section">
+            <h2 class="section-title description-title">Job Description</h2>
+            <div class="section-content">
+                @Model.Description
+            </div>
+        </div>
+
+        <!-- Requirements Section -->
+        <div class="job-section">
+            <h2 class="section-title requirements-title">Requirements</h2>
+            <div class="section-content">
+                @Model.Requirements
+            </div>
+        </div>
+
+        <!-- Salary Section -->
+        <div class="job-section">
+            <h2 class="section-title" style="margin-bottom: 1rem;">💰 Salary Range</h2>
+            <div class="salary-badge">
+                @Model.MinSalary - @Model.MaxSalary @Model.Currency
+            </div>
+        </div>
+
+        <!-- Experience Section -->
+        <div class="job-section">
+            <h2 class="section-title" style="margin-bottom: 1rem;">📊 Experience Required</h2>
+            <div class="experience-badge">
+                @Model.MinExperienceYears - @Model.MaxExperienceYears years
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            @if (hasApplied)
+            {
+                <button class="btn-action btn-applied-success" disabled>
+                    ✓ Already Applied
+                </button>
+                @if (applicationId != null)
+                {
+                    <a href="@Url.Action("MyApplications", "Application", new { id = applicationId })"
+                       class="btn-action btn-view-status">
+                        View Application Status
+                    </a>
+                }
+            }
+            else
+            {
+                <a asp-controller="Application" asp-action="Apply" asp-route-id="@Model.Id"
+                   class="btn-action btn-apply-now">
+                    🚀 Apply Now
+                </a>
+            }
+
+            @if (isSaved)
+            {
+                <button id="saveJobBtn"
+                        data-job-id="@Model.Id"
+                        data-is-saved="true"
+                        class="btn-action btn-saved-success">
+                    ★ Saved
+                </button>
+            }
+            else
+            {
+                <button id="saveJobBtn"
+                        data-job-id="@Model.Id"
+                        data-is-saved="false"
+                        class="btn-action btn-save-job">
+                    ☆ Save Job
+                </button>
+            }
+
+
+            @if (Model.CreatedByUserId != Guid.Empty)
+            {
+                <a asp-controller="Messages"
+                   asp-action="Conversation"
+                   asp-route-receiverId="@Model.CreatedByUserId"
+                   class="btn-action btn-message-employer">
+                    💬 Message Employer
+                </a>
+            }
+
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            $("#saveJobBtn").click(function (e) {
+                e.preventDefault();
+                const jobId = $(this).data("job-id");
+                const isSaved = $(this).data("is-saved");
+                const button = $(this);
+                const actionUrl = isSaved ? '/JobSeeker/UnsaveJob' : '/JobSeeker/SaveJob';
+
+                // إضافة Loading State
+                button.addClass('saving');
+                const originalText = button.text();
+                button.text('');
+
+                $.ajax({
+                    url: actionUrl,
+                    type: 'POST',
+                    data: {
+                        jobId: jobId,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (res) {
+                        button.removeClass('saving');
+
+                        if (res.success) {
+                            if (isSaved) {
+                                // Unsave - تحويل لـ Save
+                                button.removeClass('btn-saved-success')
+                                      .addClass('btn-save-job')
+                                      .text('☆ Save Job')
+                                      .data('is-saved', false);
+
+                                Swal.fire({
+                                    toast: true,
+                                    position: 'top-end',
+                                    icon: 'info',
+                                    title: '☆ Job Removed',
+                                    text: 'Job removed from saved list',
+                                    showConfirmButton: false,
+                                    timer: 2000,
+                                    timerProgressBar: true,
+                                    background: '#f0f4ff',
+                                    color: '#667eea',
+                                    iconColor: '#667eea'
+                                });
+                            } else {
+                                // Save - تحويل لـ Saved
+                                button.removeClass('btn-save-job')
+                                      .addClass('btn-saved-success')
+                                      .text('★ Saved')
+                                      .data('is-saved', true);
+
+                                Swal.fire({
+                                    toast: true,
+                                    position: 'top-end',
+                                    icon: 'success',
+                                    title: '★ Job Saved!',
+                                    text: res.message,
+                                    showConfirmButton: false,
+                                    timer: 2000,
+                                    timerProgressBar: true,
+                                    background: '#fef3c7',
+                                    color: '#92400e',
+                                    iconColor: '#f59e0b'
+                                });
+                            }
+                        } else {
+                            button.text(originalText);
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'info',
+                                title: 'Notice',
+                                text: res.message,
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                        }
+                    },
+                    error: function () {
+                        button.removeClass('saving').text(originalText);
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Something went wrong while processing your request.',
+                            showConfirmButton: false,
+                            timer: 2000,
+                            timerProgressBar: true
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

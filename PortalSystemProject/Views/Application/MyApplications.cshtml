@@ -1,0 +1,77 @@
+﻿@model IEnumerable<ApplicationDto>
+
+@{
+    ViewData["Title"] = "My Job Applications";
+}
+
+<div class="container mt-4">
+    <h2>My Job Applications</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You haven't applied to any jobs yet.
+        </div>
+        <a href="@Url.Action("Index", "JobSeeker")" class="btn btn-primary">
+            Browse Jobs
+        </a>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var application in Model)
+            {
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@application.JobTitle</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">@application.CompanyName</h6>
+
+                            <p class="card-text">
+                                <strong>Applied:</strong> @application.AppliedAt.ToString("MMM dd, yyyy")
+                            </p>
+
+                            <p class="card-text">
+                                <strong>Status:</strong>
+                                <span class="badge @GetStatusBadgeClass(application.Status)">
+                                    @GetStatusText(application.Status)
+                                </span>
+                            </p>
+
+                            @* <a href="@Url.Action("ApplicationDetails", "Application", new { id = application.Id })"
+                               class="btn btn-outline-primary btn-sm">
+                                View Details
+                            </a> *@
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@functions {
+    private string GetStatusBadgeClass(int status)
+    {
+        return status switch
+        {
+            0 => "bg-warning text-dark",    // Pending
+            1 => "bg-info",                 // Reviewed
+            2 => "bg-success",              // Accepted
+            3 => "bg-danger",               // Rejected
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetStatusText(int status)
+    {
+        return status switch
+        {
+            0 => "Pending Review",
+            1 => "Under Review",
+            2 => "Accepted",
+            3 => "Rejected",
+            _ => "Unknown"
+        };
+    }
+}

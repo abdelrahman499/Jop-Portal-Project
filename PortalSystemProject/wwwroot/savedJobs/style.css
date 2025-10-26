@@ -1,0 +1,99 @@
+﻿/* ===== Saved Jobs Page ===== */
+
+.savedjobs-container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.header-section h2 {
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.header-section p {
+    color: #718096;
+}
+
+.jobs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.job-card {
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.1);
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid #edf2f7;
+}
+
+    .job-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+    }
+
+.job-info {
+    margin-bottom: 1rem;
+}
+
+.job-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 0.3rem;
+}
+
+.job-location {
+    font-size: 0.95rem;
+}
+
+.job-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.btn-view,
+.btn-unsave {
+    border: none;
+    padding: 0.5rem 1.1rem;
+    border-radius: 0.6rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.25s ease;
+}
+
+.btn-view {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+}
+
+    .btn-view:hover {
+        opacity: 0.9;
+    }
+
+.btn-unsave {
+    background: #f56565;
+    color: #fff;
+}
+
+    .btn-unsave:hover {
+        background: #e53e3e;
+    }
+
+.empty-state h4 {
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.empty-state p {
+    color: #718096;
+    font-size: 0.95rem;
+}

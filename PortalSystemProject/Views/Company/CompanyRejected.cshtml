@@ -1,0 +1,16 @@
+﻿@{
+    ViewData["Title"] = "Company Rejected";
+}
+
+<div>
+    <img src="~/company/images/kiced.png" style="width:300px; display:block; margin:0 auto; " />
+</div>
+<div class="text-center mt-5">
+    <h2 class="text-danger">❌ Company Rejected</h2>
+    <p>@ViewBag.Message</p>
+    <p class="text-muted">Please contact support to create a new company to reapply.</p>
+
+    @* <a asp-action="CreateCompany" asp-controller="Company" class="btn btn-primary mt-3">
+        Create New Company
+    </a> *@
+</div>
